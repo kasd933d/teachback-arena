@@ -182,7 +182,7 @@ export async function POST(request: Request) {
 
   // 7. Secrets.
   const useMock = process.env.AI_MOCK === 'true' && process.env.VERCEL_ENV !== 'production';
-  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const apiKey = process.env.GEMINI_API_KEY ?? '';
   if (!useMock && !apiKey) {
     log({ ...baseLog, status: 503, errorCode: 'AI_NOT_CONFIGURED', model });
