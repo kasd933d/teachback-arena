@@ -14,11 +14,11 @@ export interface ArenaLayoutProps {
 export function ArenaLayout({ hud, zorbStage, bubble, challenge, main, roundKey }: ArenaLayoutProps) {
   const reduce = useReducedMotion();
   return (
-    <section className="tba-shell" aria-label="Battle arena">
+    <section className="tba-arena-wrap" aria-label="Battle arena">
       {hud}
       <div className="tba-arena-grid">
         <aside className="tba-area-intel">
-          <div className="tba-side-panel tba-zorb-box">
+          <div className="tba-side-panel">
             <div className="tba-center-zorb-stage">{zorbStage}</div>
             {bubble}
           </div>
@@ -35,7 +35,6 @@ export function ArenaLayout({ hud, zorbStage, bubble, challenge, main, roundKey 
             {main}
           </motion.div>
         </main>
-        <aside className="tba-area-coach" aria-hidden="true" />
       </div>
     </section>
   );

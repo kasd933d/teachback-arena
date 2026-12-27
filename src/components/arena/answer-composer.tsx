@@ -134,46 +134,6 @@ export function AnswerComposer({
             aria-describedby="answer-counter"
             rows={2}
           />
-          <div className="tba-dock-status">
-            <span
-              id="answer-counter"
-              className={`tba-char-count${overLimit ? ' is-over' : ''}`}
-              aria-live="polite"
-            >
-              {draft.length}/1200
-            </span>
-            {voiceStatus && voiceStatus.status === 'listening' && (
-              <span className="tba-mic-copy-sub" aria-live="polite">
-                Listening…
-              </span>
-            )}
-            {voiceStatus && voiceStatus.status === 'processing' && (
-              <span className="tba-mic-copy-sub" aria-live="polite">
-                Finishing…
-              </span>
-            )}
-            {voiceStatus?.errorMessage && voiceStatus.status === 'error' && (
-              <span className="tba-mic-copy-sub" role="alert">
-                {voiceStatus.errorMessage}
-              </span>
-            )}
-            {voiceStatus?.needsFocus && (
-              <span className="tba-mic-copy-sub">
-                Type your answer in the text box.
-              </span>
-            )}
-            <button
-              type="button"
-              className="tba-secondary-btn"
-              onClick={() => onDraftChange('')}
-              disabled={draft.length === 0 || processing}
-              aria-label="Clear answer"
-            >
-              Clear
-            </button>
-            <span className="tba-dock-hint">Ctrl+Enter to submit</span>
-          </div>
-
           {error && (
             <div className="tba-error-box" role="alert">
               <p className="tba-error-title">Answer could not be graded</p>
@@ -201,25 +161,66 @@ export function AnswerComposer({
             </div>
           )}
 
-          <div className="tba-text-row">
-            <button
-              type="button"
-              className="tba-send-btn"
-              disabled={!canSubmit}
-              onClick={() => submit(usedVoice ? 'voice' : 'text')}
-              aria-busy={processing}
-            >
-              {processing ? (
-                <>
-                  <span className="tba-spinner" aria-hidden="true" />
-                  Grading
-                </>
-              ) : (
-                <>
-                  Teach ZORB <span aria-hidden="true">→</span>
-                </>
+          <div className="tba-dock-status">
+            <div className="tba-dock-meta">
+              <span
+                id="answer-counter"
+                className={`tba-char-count${overLimit ? ' is-over' : ''}`}
+                aria-live="polite"
+              >
+                {draft.length}/1200
+              </span>
+              {voiceStatus && voiceStatus.status === 'listening' && (
+                <span className="tba-mic-copy-sub" aria-live="polite">
+                  Listening…
+                </span>
               )}
-            </button>
+              {voiceStatus && voiceStatus.status === 'processing' && (
+                <span className="tba-mic-copy-sub" aria-live="polite">
+                  Finishing…
+                </span>
+              )}
+              {voiceStatus?.errorMessage && voiceStatus.status === 'error' && (
+                <span className="tba-mic-copy-sub" role="alert">
+                  {voiceStatus.errorMessage}
+                </span>
+              )}
+              {voiceStatus?.needsFocus && (
+                <span className="tba-mic-copy-sub">
+                  Type your answer in the text box.
+                </span>
+              )}
+            </div>
+            <div className="tba-dock-actions">
+              <span className="tba-dock-hint">Ctrl+Enter to submit</span>
+              <button
+                type="button"
+                className="tba-secondary-btn"
+                onClick={() => onDraftChange('')}
+                disabled={draft.length === 0 || processing}
+                aria-label="Clear answer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="tba-send-btn"
+                disabled={!canSubmit}
+                onClick={() => submit(usedVoice ? 'voice' : 'text')}
+                aria-busy={processing}
+              >
+                {processing ? (
+                  <>
+                    <span className="tba-spinner" aria-hidden="true" />
+                    Grading
+                  </>
+                ) : (
+                  <>
+                    Teach ZORB <span aria-hidden="true">→</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
