@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { evaluateTurn, TurnError, type TrustedTurnContext } from '@/lib/ai/evaluate-turn';
 import { verifyReceipt, type Receipt } from '@/lib/ai/receipt';
 import { MAX_BODY_BYTES } from '@/lib/game/constants';
+import { checkRateLimit } from '@/lib/game/rate-limit';
 import { getMission } from '@/lib/missions/missions';
 import { BattleTurnRequestSchema, type ApiErrorCode, type BattleTurnRequest } from '@/lib/schemas/battle';
 import type { EvaluationScores, MisconceptionEntry, TurnSource, ZorbEmotion } from '@/lib/schemas/evaluation';
@@ -25,11 +26,21 @@ function errorResponse(
   retryable: boolean,
   fallbackAllowed: boolean,
   requestId: string,
+  headers?: Record<string, string>,
 ) {
   return NextResponse.json(
     { error: { code, message, retryable, fallbackAllowed, requestId } },
-    { status },
+    { status, headers },
   );
+}
+
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown';
 }
 
 function sameScores(a: EvaluationScores, b: EvaluationScores) {
@@ -94,6 +105,15 @@ export async function POST(request: Request) {
       log({ status: 400, errorCode: 'BAD_REQUEST' });
       return errorResponse(400, 'BAD_REQUEST', 'Something went wrong with that request. Restart the battle.', false, false, requestId);
     }
+  }
+
+  // 1b. Rate limit per client IP, before any body or AI work.
+  const limit = checkRateLimit(clientIp(request));
+  if (!limit.allowed) {
+    log({ status: 429, errorCode: 'RATE_LIMITED' });
+    return errorResponse(429, 'RATE_LIMITED', 'Too many alien signals. Wait a moment.', true, false, requestId, {
+      'Retry-After': String(limit.retryAfterSeconds),
+    });
   }
 
   // 2. Body size.

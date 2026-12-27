@@ -10,3 +10,5 @@ export const CONCEPT_ACCURACY_MIN = 60;
 export const ROUND_SECONDS = 60;
 export const MAX_ANSWER_CHARS = 1200;
 export const MAX_BODY_BYTES = 16 * 1024;
+export const RATE_LIMIT_MAX_REQUESTS = 10;
+export const RATE_LIMIT_WINDOW_MS = 60_000;
